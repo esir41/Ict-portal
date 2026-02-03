@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-bg">
+
+  <div class="container">
+    <h2>📚 ICT Module 3 – Study Materials</h2>
+
+    <!-- Teacher Upload Panel -->
+    <div id="teacherPanel" class="card" style="display:none;">
+      <h3>👩‍🏫 Teacher Upload Panel</h3>
+      <p>Upload PDFs (e.g. OGATA ISAAC PMA)</p>
+      <input type="file" id="pdfFile" accept="application/pdf" />
+      <button onclick="uploadPdf()">Upload PDF</button>
+      <p id="uploadMsg"></p>
+    </div>
+
+    <!-- PDF List -->
+    <div class="card">
+      <h3>📄 Available PDFs</h3>
+      <ul id="pdfList"></ul>
+    </div>
+
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    // Role saved during login
+    const role = localStorage.getItem("role");
+
+    // Show upload panel only to teacher
+    if (role === "teacher") {
+      document.getElementById("teacherPanel").style.display = "block";
+    }
+
+    // Upload PDF (teacher only)
+    async function uploadPdf() {
+      const fileInput = document.getElementById("pdfFile");
+      const msg = document.getElementById("uploadMsg");
+
+      if (!fileInput.files.length) {
+        msg.textContent = "Please select a PDF file first.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("pdf", fileInput.files[0]);
+
+      try {
+        const res = await fetch("/upload-pdf", {
+          method: "POST",
+          headers: { "role": role }, // teacher check
+          body: formData
+        });
+
+        const data = await res.json();
+        msg.textContent = data.msg || "Upload successful.";
+        fileInput.value = "";
+        loadPdfs();
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "Upload failed. Is the server running?";
+      }
+    }
+
+    // Load all PDFs
+    async function loadPdfs() {
+      const res = await fetch("/pdfs");
+      const files = await res.json();
+
+      const list = document.getElementById("pdfList");
+      if (!files.length) {
+        list.innerHTML = "<li>No PDFs uploaded yet.</li>";
+        return;
+      }
+
+      list.innerHTML = files.map(f => {
+        let label = f;
+
+        // Highlight OGATA PDF
+        if (f.toLowerCase().includes("ogata")) {
+          label = "📘 OGATA ISAAC PMA (Control Systems)";
+        }
+
+        return `<li><a href="/uploads/pdfs/${f}" target="_blank">${label}</a></li>`;
+      }).join("");
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    // Load PDFs on page load
+    loadPdfs();
+  </script>
+
+</body>
+</html>

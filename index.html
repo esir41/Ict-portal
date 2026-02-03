@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ICT Portal - Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+  <div class="container">
+    <h2>ICT Module 3 Portal</h2>
+    <p>Login to access assignments</p>
+
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+
+    <p style="margin-top: 10px;">
+      Don’t have an account?
+      <a href="register.html">Register here</a>
+    </p>
+
+    <p>
+      <a href="#" onclick="forgotPassword()">Forgot password?</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.msg || "Login failed");
+          return;
+        }
+
+        alert(data.msg);
+
+        // Save role (teacher or student)
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("email", email);
+
+        // Redirect to dashboard
+        window.location.href = "dashboard.html";
+
+      } catch (err) {
+        alert("Server error. Make sure backend is running.");
+        console.error(err);
+      }
+    });
+
+    function forgotPassword() {
+      alert("Forgot password feature coming next (OTP reset).");
+    }
+  </script>
+</body>
+</html>
